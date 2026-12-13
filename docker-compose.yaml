@@ -1,0 +1,38 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: ${DOCKERHUB_USERNAME:-yourdockerhubuser}/flask-backend:latest
+    container_name: flask-backend
+    ports:
+      - "9000:9000"
+    environment:
+      - PORT=9000
+      - MONGO_URI=${MONGO_URI:-}
+      - MONGO_DB_NAME=${MONGO_DB_NAME:-flask_docker_assignment}
+      - MONGO_COLLECTION=${MONGO_COLLECTION:-submissions}
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: ${DOCKERHUB_USERNAME:-yourdockerhubuser}/express-frontend:latest
+    container_name: express-frontend
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - BACKEND_URL=http://backend:9000
+    depends_on:
+      - backend
+    networks:
+      - app-network
+    restart: unless-stopped
+
+networks:
+  app-network:
+    driver: bridge
